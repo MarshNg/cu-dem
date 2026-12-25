@@ -12,3 +12,5 @@ Repo này chỉ chứa **phần đọc thử** của mỗi cuốn.
 Xem thử trên máy: `python3 -m http.server`, rồi mở http://localhost:8000
 
 Bản dịch và chú thích do Claude (AI) làm. Xin đừng chép đăng lại bản dịch. Nguồn và giấy phép của văn bản gốc và tranh ghi ở cuối mỗi cuốn.
+
+Mở `?do` sau địa chỉ để xem số đo tốc độ. `sw.js` lưu trang trong máy người đọc.
