@@ -119,6 +119,8 @@ footer{background:var(--sau);color:var(--mo);font-size:14px;padding:0 max(5vw,20
     const l = document.createElement('link'); l.rel = 'prefetch'; l.href = `sach/${k}.html`; document.head.append(l);
   };
   for (const v of ['pointerover', 'touchstart', 'focusin']) $('ke').addEventListener(v, taiTruoc, { passive: true });
+  // Luc may ranh thi tai san moi cuon.
+  addEventListener('load', () => (window.requestIdleCallback || setTimeout)(() => $('ke').querySelectorAll('a.s').forEach(a => taiTruoc({ target: a }))));
   addEventListener('hashchange', di); di();
 }
 </script></body></html>
