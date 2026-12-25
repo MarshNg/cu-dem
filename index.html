@@ -34,7 +34,7 @@ a{color:inherit}:focus-visible{outline:3px solid var(--nen);outline-offset:3px}
 .nut:hover{background:#ff9679}
 @media(max-width:640px){.mo{grid-template-columns:minmax(0,1fr)}.mo img{order:-1;height:42vh}.mo>div{padding:26px 20px 34px}}
 </style>
-<header class="mo"><div><h1>Thư viện Cú Đêm</h1><p>Sách xưa dịch sang tiếng Việt, có bối cảnh, chú thích và tranh cổ. Mỗi cuốn mở sẵn phần đầu cho bạn đọc thử.</p><a class="nut" id="tiep" href="#dia-nguc">Đọc thử Địa ngục</a></div>
+<header class="mo"><div><h1>Thư viện Cú Đêm</h1><p>Sách xưa dịch sang tiếng Việt, có bối cảnh, chú thích và tranh cổ. Mỗi cuốn mở sẵn phần đầu cho bạn đọc thử.</p><div class="hang"><a class="nut" id="tiep" href="#dia-nguc">Đọc thử Địa ngục</a><button class="nut nhe" id="moghi" type="button">Ghi chú của bạn</button></div></div>
 <picture><source media="(max-width:640px)" type="image/avif" srcset="cu-nho.avif"><source type="image/avif" srcset="cu.avif"><img fetchpriority="high" style="background:url(data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAACwBACdASoQABEAPxFysFAsJqSisAgBgCIJagCdMoSA2Cn+hoMTnuP4Ur/Fr1ZgAP5w33ObV/uihEFpvtfoIkk6wF/a8UrUv9vSs/ywzGvcTfNKGcoWC+ZChFfoxOJlB7xlPPltxAAAAA==) 60% 45%/cover" src="cu.jpg" width="768" height="816" alt="Con cú đeo kính đứng trên sách, bên ngọn nến và cuốn sách mở. Tranh khắc của Cornelis Bloemaert, khoảng năm 1625."></picture></header>
 <style>
 main{background:var(--sau);padding:clamp(32px,5vw,64px) max(5vw,20px)}
@@ -58,7 +58,23 @@ footer{background:var(--sau);color:var(--mo);font-size:14px;padding:0 max(5vw,20
 .thanh b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:center}.thanh span{font-variant-numeric:tabular-nums;color:var(--mo);min-width:3em;text-align:right}
 #doc iframe{width:100%;height:100%;border:0;display:block;background:light-dark(#fafafa,#16181c)}
 </style>
-<div id="doc" hidden><div class="thanh"><a href="#ke-sach">← Thư viện</a><b id="ten"></b><span id="pt"></span></div><div id="khung"></div></div>
+<div id="doc" hidden><div class="thanh"><a href="#ke-sach">← Thư viện</a><b id="ten"></b><span id="pt"></span><button id="ghi1" type="button">Ghi chú</button></div><div id="khung"></div></div>
+<style>
+.hang{display:flex;flex-wrap:wrap;gap:12px}.nhe{font:inherit;font-weight:600;background:none;color:var(--ink);border:1px solid var(--mo);cursor:pointer}.nhe:hover{background:#ffffff1a}
+.thanh button{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;min-height:44px;padding:0 4px;cursor:pointer;white-space:nowrap}.thanh button:hover{color:var(--nen)}
+#bang{margin:0 0 0 auto;width:min(460px,100vw);max-width:none;height:100dvh;max-height:none;border:0;padding:0;background:var(--sau);color:var(--ink)}
+#bang::backdrop{background:#0008}#bang[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#bang header{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 10px 20px}#bang h2{font-size:26px}#bang h3{font-size:19px;margin:22px 0 10px}
+#bang button{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;min-height:44px;padding:0 10px;cursor:pointer}#bang button:hover{color:var(--nen)}
+#dsg{overflow:auto;padding:0 20px 24px;overscroll-behavior:contain}#dsg p{color:var(--mo);margin:0 0 10px}
+#dsg .m{display:block;width:100%;text-align:left;font-weight:400;padding:12px 0 14px;border-top:1px solid #ffffff26}#dsg .m:hover{color:inherit;background:#ffffff0d}
+.m span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.m q{quotes:none;background:var(--g);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.m b{display:block;font-weight:600;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}.m small{display:block;color:var(--mo);font-size:13px;margin-top:6px}
+.g-vang{--g:#ffc80059}.g-luc{--g:#35c46a59}.g-lam{--g:#3f9dff66}.g-hong{--g:#ff6fa659}
+#bang footer{padding:8px 10px 12px;border-top:1px solid #ffffff26;font-size:15px}#bang footer p{padding:0 10px;margin:4px 0;font-size:14px}
+</style>
+<dialog id="bang" aria-labelledby="bangten"><header><h2 id="bangten">Ghi chú</h2><button id="dongbang" type="button">Đóng</button></header><div id="dsg"></div>
+<footer><p id="tin" role="status">Ghi chú nằm trong trình duyệt này, chỉ bạn thấy.</p><button id="xuat" type="button">Tải bản lưu</button><button id="nhap" type="button">Mở bản lưu</button><button id="chep" type="button">Chép hết</button><input id="tep" type="file" accept=".json,application/json" hidden></footer></dialog>
 <script>
 {
   // Them sach moi: them mot dong vao day, bo file vao sach/ va bia vao bia/.
@@ -79,6 +95,11 @@ footer{background:var(--sau);color:var(--mo);font-size:14px;padding:0 max(5vw,20
   let nho = {};
   try { nho = JSON.parse(localStorage.getItem('cu-dem')) || {}; } catch {}
   const luu = () => { try { localStorage.setItem('cu-dem', JSON.stringify(nho)); } catch {} };
+  // Ghi chu: { ten sach: { id: ghi chu } }. x = da xoa, t = lan sua cuoi, de sau nay gop giua nhieu may.
+  const docGhi = () => { try { const g = JSON.parse(localStorage.getItem('cu-dem-ghi')); return g && typeof g === 'object' ? g : {}; } catch { return {}; } };
+  const luuGhi = g => { try { localStorage.setItem('cu-dem-ghi', JSON.stringify(g)); return true; } catch { return false; } };
+  const cuaSach = k => Object.values(docGhi()[k] || {}).filter(m => !m.x);
+  const hopLe = m => m && typeof m.id === 'string' && Array.isArray(m.d) && m.d.every(d => Array.isArray(d) && d.length === 4 && typeof d[3] === 'string') && typeof m.q === 'string' && typeof (m.g ?? '') === 'string' && ['vang', 'luc', 'lam', 'hong'].includes(m.m) && Number.isFinite(m.t);
   const pt = p => Math.round(p * 100) + '%';
   let dang = null, khung = null;
 
@@ -90,6 +111,59 @@ footer{background:var(--sau);color:var(--mo);font-size:14px;padding:0 max(5vw,20
     const [k, v] = Object.entries(nho).filter(([k, v]) => SACH.has(k) && v.p > .003).sort((a, b) => b[1].t - a[1].t)[0] || [];
     if (k) { $('tiep').href = '#' + k; $('tiep').textContent = `Đọc tiếp ${SACH.get(k)[1]}, ${pt(v.p)}`; }
   };
+  const demGhi = () => { const n = dang ? cuaSach(dang).length : 0; $('ghi1').textContent = n ? `Ghi chú (${n})` : 'Ghi chú'; };
+  const guiGhi = nhac => khung?.contentWindow?.postMessage({ tv: 'ghi', ds: cuaSach(dang), nhac }, '*');
+  let canToi = null;
+  const tuoi = m => new Date(m.n || m.t).toLocaleDateString('vi-VN');
+  const theoCho = (a, b) => a.d[0][0] - b.d[0][0] || a.d[0][1] - b.d[0][1];
+  const TIN = 'Ghi chú nằm trong trình duyệt này, chỉ bạn thấy.';
+  const veBang = () => {
+    const tao = (t, o, ...c) => { const e = Object.assign(document.createElement(t), o); e.append(...c); return e; }, ra = [];
+    for (const [k, s] of SACH) {
+      if (dang && k !== dang) continue;
+      const ds = cuaSach(k).sort(theoCho);
+      if (!ds.length) continue;
+      if (!dang) ra.push(tao('h3', { textContent: s[1] }));
+      for (const m of ds) {
+        const b = tao('button', { type: 'button', className: 'm g-' + m.m }, tao('span', {}, tao('q', { textContent: m.q })));
+        if (m.g) b.append(tao('b', { textContent: m.g }));
+        b.append(tao('small', { textContent: tuoi(m) }));
+        b.onclick = () => { $('bang').close(); if (dang === k) khung.contentWindow.postMessage({ tv: 'ghi-toi', id: m.id }, '*'); else { canToi = m.id; location.hash = k; } };
+        ra.push(b);
+      }
+    }
+    if (!ra.length) ra.push(tao('p', { textContent: 'Chưa có ghi chú nào. Khi đọc, bôi chọn một câu rồi chọn màu, hoặc bấm Ghi chú để viết thêm.' }));
+    $('dsg').replaceChildren(...ra);
+  };
+  const moBang = () => { $('bangten').textContent = dang ? 'Ghi chú: ' + SACH.get(dang)[1] : 'Ghi chú của bạn'; $('tin').textContent = TIN; veBang(); $('bang').showModal(); $('dsg').scrollTop = 0; };
+  $('moghi').onclick = $('ghi1').onclick = moBang;
+  $('dongbang').onclick = () => $('bang').close();
+  $('bang').addEventListener('click', e => { if (e.target === $('bang')) $('bang').close(); });
+  $('xuat').onclick = () => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ cuDem: 1, nho, ghi: docGhi() })], { type: 'application/json' }));
+    a.download = 'thu-vien-cu-dem.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); $('tin').textContent = 'Đã tải bản lưu, gồm ghi chú và chỗ đang đọc của mọi cuốn.';
+  };
+  $('nhap').onclick = () => $('tep').click();
+  $('tep').onchange = async () => {
+    const f = $('tep').files[0]; $('tep').value = '';
+    if (!f) return;
+    try {
+      const d = JSON.parse(await f.text()); if (d.cuDem !== 1) throw 0;
+      const g = docGhi(); let n = 0;
+      for (const k of SACH.keys()) {
+        for (const m of Object.values(d.ghi?.[k] || {})) if (hopLe(m) && !(g[k]?.[m.id]?.t >= m.t)) { (g[k] ||= {})[m.id] = m; n++; }
+        const c = d.nho?.[k]; if (c && Number.isFinite(c.t) && !(nho[k]?.t >= c.t)) nho[k] = { i: +c.i || 0, f: +c.f || 0, p: +c.p || 0, t: c.t };
+      }
+      if (!luuGhi(g)) throw 0;
+      luu(); if (dang) { guiGhi(); demGhi(); } else veKe(); veBang();
+      $('tin').textContent = n ? `Đã thêm hoặc cập nhật ${n} ghi chú.` : 'Bản lưu này không có gì mới.';
+    } catch { $('tin').textContent = 'Không mở được tệp này. Hãy chọn tệp thu-vien-cu-dem.json đã tải về trước đây.'; }
+  };
+  $('chep').onclick = async () => {
+    const t = [...SACH].filter(([k]) => !dang || k === dang).map(([k, s]) => { const ds = cuaSach(k).sort(theoCho); return ds.length ? s[1] + ', ' + s[2] + '\n\n' + ds.map(m => '"' + m.q + '"' + (m.g ? '\n' + m.g : '')).join('\n\n') : ''; }).filter(Boolean).join('\n\n\n');
+    if (!t) { $('tin').textContent = 'Chưa có ghi chú nào để chép.'; return; }
+    try { await navigator.clipboard.writeText(t); $('tin').textContent = 'Đã chép. Dán vào đâu cũng được.'; } catch { $('tin').textContent = 'Trình duyệt không cho chép. Hãy dùng Tải bản lưu.'; }
+  };
   const mau = () => khung?.contentWindow?.postMessage({ tv: 'mau', mau: document.documentElement.dataset.theme || '' }, '*');
   const di = () => {
     const k = location.hash.slice(1), s = SACH.get(k);
@@ -98,14 +172,21 @@ footer{background:var(--sau);color:var(--mo);font-size:14px;padding:0 max(5vw,20
     $('ke').hidden = !!s; $('doc').hidden = !s;
     document.title = s ? s[1] + ' · Thư viện Cú Đêm' : 'Thư viện Cú Đêm';
     if (!s) { veKe(); return; }
-    $('ten').textContent = s[1]; $('pt').textContent = pt(nho[k]?.p || 0);
+    $('ten').textContent = s[1]; $('pt').textContent = pt(nho[k]?.p || 0); demGhi();
     khung = document.createElement('iframe'); khung.title = s[1]; khung.src = `sach/${k}.html`;
     $('khung').append(khung); scrollTo(0, 0);
   };
   addEventListener('message', e => {
     if (!khung || e.source !== khung.contentWindow || !e.data) return;
     const d = e.data;
-    if (d.tv === 'san') { mau(); e.source.postMessage({ tv: 'toi', ...(nho[dang] || { i: 0, f: 0, p: 0 }) }, '*'); }
+    if (d.tv === 'san') { mau(); e.source.postMessage({ tv: 'toi', ...(nho[dang] || { i: 0, f: 0, p: 0 }) }, '*');
+      let nhac = false; try { nhac = !localStorage.getItem('cu-dem-nhac'); localStorage.setItem('cu-dem-nhac', '1'); } catch {}
+      guiGhi(nhac); if (canToi) { e.source.postMessage({ tv: 'ghi-toi', id: canToi }, '*'); canToi = null; } }
+    if (d.tv === 'ghi-luu' && hopLe(d.m)) {
+      const g = docGhi(); (g[dang] ||= {})[d.m.id] = d.m.x ? { ...d.m, g: '', q: '', d: [] } : d.m;
+      if (!luuGhi(g)) alert('Trình duyệt không cho lưu ghi chú. Có thể bạn đang mở cửa sổ ẩn danh hoặc máy hết chỗ.');
+      navigator.storage?.persist?.().catch(() => {}); demGhi();
+    }
     if (d.tv === 'cho') { nho[dang] = { i: +d.i || 0, f: +d.f || 0, p: +d.p || 0, t: Date.now() }; $('pt').textContent = pt(nho[dang].p); luu(); }
   });
   const theoMau = new MutationObserver(mau);

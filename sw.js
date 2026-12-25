@@ -1,7 +1,7 @@
 // Giu trang trong may: co ban luu thi hien ngay, dong thoi lay ban moi cho lan sau.
-const KHO = 'cu-dem-1';
+const KHO = 'cu-dem-2';
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cu-dem-') && k !== KHO).map(k => caches.delete(k)))).then(() => clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || !u.href.startsWith(registration.scope)) return;
