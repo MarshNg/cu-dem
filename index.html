@@ -38,14 +38,17 @@ a{color:inherit}:focus-visible{outline:3px solid var(--nen);outline-offset:3px}
 <picture><source media="(max-width:640px)" type="image/avif" srcset="cu-nho.avif"><source type="image/avif" srcset="cu.avif"><img fetchpriority="high" style="background:url(data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAACwBACdASoQABEAPxFysFAsJqSisAgBgCIJagCdMoSA2Cn+hoMTnuP4Ur/Fr1ZgAP5w33ObV/uihEFpvtfoIkk6wF/a8UrUv9vSs/ywzGvcTfNKGcoWC+ZChFfoxOJlB7xlPPltxAAAAA==) 60% 45%/cover" src="cu.jpg" width="768" height="816" alt="Con cú đeo kính đứng trên sách, bên ngọn nến và cuốn sách mở. Tranh khắc của Cornelis Bloemaert, khoảng năm 1625."></picture></header>
 <style>
 main{background:var(--sau);padding:clamp(32px,5vw,64px) max(5vw,20px)}
-.ngan{max-width:1160px;margin:0 auto 56px}.ngan h2{font-size:clamp(24px,3vw,32px)}.ngan>p{color:var(--mo);margin:8px 0 22px;max-width:42em}
-.day{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px}
-.s{text-decoration:none;display:block}.s .b{display:block;aspect-ratio:3/4;overflow:hidden;background:#2a3aa0;position:relative}
+.ngan{max-width:980px;margin:0 auto 44px}.ngan h2{font-size:clamp(23px,2.6vw,28px)}.ngan p{margin:0}.dau{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:16px}.dau p{color:var(--mo);margin:6px 0 0;max-width:42em}
+.them{display:flex;gap:2px;flex:none;margin-right:-12px}.them button{font:inherit;font-weight:600;color:var(--nen);background:none;border:0;border-radius:4px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer;white-space:nowrap}.them button:hover{background:#ffffff1a}.them button:disabled{color:var(--mo);opacity:.45;cursor:default;background:none}
+.day{display:flex;gap:20px;overflow:hidden;padding:4px;margin:-4px}.s{flex:0 0 calc((100% - 80px)/5);text-decoration:none}
+.day.het{overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:4px;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:#ffffff59 transparent;overscroll-behavior-x:contain}.het .s{scroll-snap-align:start}
+.s .b{display:block;aspect-ratio:3/4;overflow:hidden;background:#2a3aa0;position:relative}
 .s img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}.s:hover img{transform:scale(1.03)}
-.s h3{font-size:21px;margin:14px 0 2px}.s small{font-size:14px;color:var(--mo);display:block}.s p{margin:8px 0 0;font-size:15px}
-.s .v{display:block;height:5px;background:#ffffff26;margin-top:12px}.s .v i{display:block;height:100%;background:var(--nen)}
-@media(max-width:640px){.day{grid-template-columns:minmax(0,1fr);gap:26px}.s{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:16px;align-items:start}.s h3{margin-top:0}}
-footer{background:var(--sau);color:var(--mo);font-size:14px;padding:0 max(5vw,20px) 48px}footer p{max-width:1160px;margin:0 auto 6px}
+.s h3{font-size:18px;margin:11px 0 3px}.s small{font-size:13px;color:var(--mo);display:block;line-height:1.45}.s p{margin:6px 0 0;font-size:14px;line-height:1.5}
+.s .v{display:block;height:4px;background:#ffffff26;margin-top:10px}.s .v i{display:block;height:100%;background:var(--nen)}
+@media(min-width:861px){.day:not(.het) .s:nth-child(n+6){display:none}}
+@media(max-width:860px){.them{display:none}.day{overflow-x:auto;scroll-snap-type:x proximity;gap:16px;--l:max(5vw,20px);margin:-4px calc(-1*var(--l));padding:4px var(--l) 12px;scroll-padding:var(--l);scrollbar-width:none;overscroll-behavior-x:contain}.day::-webkit-scrollbar{display:none}.s{flex-basis:136px;scroll-snap-align:start}}
+footer{background:var(--sau);color:var(--mo);font-size:14px;padding:0 max(5vw,20px) 48px}footer p{max-width:980px;margin:0 auto 6px}
 </style>
 <main id="sach"></main>
 <footer><p>Bản dịch và chú thích do Claude (AI) làm, chưa qua biên tập viên nào. Xin đừng chép đăng lại bản dịch.</p><p>Nguồn văn bản gốc và tranh ghi ở cuối mỗi cuốn. Từ điển tra từ đều là nguồn mở, <a href="https://github.com/MarshNg/cu-dem/blob/main/td/README.md">xem nguồn và giấy phép</a>. Con cú: Cornelis Bloemaert theo tranh của Hendrick Bloemaert, Rijksmuseum.</p></footer>
@@ -117,11 +120,28 @@ footer{background:var(--sau);color:var(--mo);font-size:14px;padding:0 max(5vw,20
   const pt = p => Math.round(p * 100) + '%';
   let dang = null, khung = null;
 
+  // Moi hang toi da 5 cuon; bam nut thi hang do mo ra de cuon ngang.
+  const HANG = 5, moHang = new Map();
+  const ganHang = () => $('sach').querySelectorAll('.them').forEach(o => {
+    const d = o.closest('.ngan').querySelector('.day'), ten = d.getAttribute('aria-label');
+    const nut = (chu, nhan, lam) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = chu; if (nhan) b.setAttribute('aria-label', nhan); b.onclick = lam; return b; };
+    const em = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth', di = h => d.scrollBy({ left: h * d.clientWidth * .8, behavior: em });
+    const ve = () => {
+      const mo = moHang.has(ten); d.classList.toggle('het', mo);
+      if (!mo) { d.scrollLeft = 0; d.onscroll = null; const b = nut(`Xem thêm ${o.dataset.n} cuốn`, '', () => { moHang.set(ten, 0); ve(); di(1); o.lastChild.focus({ preventScroll: true }); }); b.setAttribute('aria-expanded', 'false'); o.replaceChildren(b); return; }
+      const thu = nut('Thu gọn', '', () => { moHang.delete(ten); ve(); o.firstChild.focus({ preventScroll: true }); }), lui = nut('←', 'Lùi lại', () => di(-1)), toi = nut('→', 'Xem tiếp', () => di(1));
+      thu.setAttribute('aria-expanded', 'true'); o.replaceChildren(thu, lui, toi);
+      const xem = () => { moHang.set(ten, d.scrollLeft); lui.disabled = d.scrollLeft < 6; toi.disabled = d.scrollLeft + d.clientWidth > d.scrollWidth - 6; };
+      d.scrollLeft = moHang.get(ten); d.onscroll = xem; xem();
+    };
+    ve();
+  });
   const veKe = () => {
-    $('sach').innerHTML = NGAN.map(([ten, ta, ds]) => `<section class="ngan"><h2>${ten}</h2><p>${ta}</p><div class="day">${ds.map(([k, t, tg, mt, dai]) => {
+    $('sach').innerHTML = NGAN.map(([ten, ta, ds]) => `<section class="ngan"><div class="dau"><div><h2>${ten}</h2><p>${ta}</p></div>${ds.length > HANG ? `<div class="them" data-n="${ds.length - HANG}"></div>` : ''}</div><div class="day" role="group" aria-label="${ten}">${ds.map(([k, t, tg, mt, dai]) => {
       const p = nho[k]?.p || 0;
       return `<a class="s" href="#${k}"><span class="b">${`<picture><source media="(max-width:640px)" type="image/avif" srcset="bia/nho/${k}.avif"><source type="image/avif" srcset="bia/${k}.avif"><img style="background:url(${MO[k]}) 0 0/cover" src="bia/${k}.jpg" alt="" width="480" height="640" loading="lazy" decoding="async"></picture>`}</span><span><h3>${t}</h3><small>${tg} · ${dai}</small><p>${mt}</p>${p > .003 ? `<span class="v" role="img" aria-label="Đã đọc ${pt(p)}"><i style="width:${Math.max(2, p * 100)}%"></i></span>` : ''}</span></a>`;
     }).join('')}</div></section>`).join('');
+    ganHang();
     const [k, v] = Object.entries(nho).filter(([k, v]) => SACH.has(k) && v.p > .003).sort((a, b) => b[1].t - a[1].t)[0] || [];
     if (k) { $('tiep').href = '#' + k; $('tiep').textContent = `Đọc tiếp ${SACH.get(k)[1]}, ${pt(v.p)}`; }
   };
