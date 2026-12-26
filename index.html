@@ -51,11 +51,11 @@ main{background:var(--sau);padding:clamp(32px,5vw,64px) max(5vw,20px)}
 footer{background:var(--sau);color:var(--mo);font-size:14px;padding:0 max(5vw,20px) 48px}footer p{max-width:980px;margin:0 auto 6px}
 #tam{position:fixed;inset:0 0 0 auto;z-index:5;margin:0;width:min(420px,100vw);max-width:none;height:100dvh;max-height:none;border:0;padding:0;background:var(--bg);color:var(--ink)}
 #tam[open]{display:grid;grid-template-rows:minmax(0,1fr) auto;animation:tam .22s ease-out}@keyframes tam{from{transform:translateX(48px);opacity:0}}#tam::backdrop{background:#0008}
-#tamcuon{overflow:auto;overscroll-behavior:contain;padding-bottom:24px}#tamcuon>*{margin-left:24px;margin-right:24px}#tamcuon .to{margin:0 0 20px;height:min(560px,56dvh);background:#2a3aa0}.to img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
-#tam h2{font-size:30px}#tam h3{font-size:19px;margin-top:24px;margin-bottom:6px}#tamcuon p{margin-top:0;margin-bottom:0}#tamcuon .ph{color:var(--mo);margin-top:6px}
+#tamcuon{overflow:auto;overscroll-behavior:contain;padding-bottom:24px}#tamcuon>*{margin-left:24px;margin-right:24px}#tamcuon .to{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:18px;align-items:end;margin-top:20px}.to img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;display:block;background:#2a3aa0}.to>div{padding-top:52px}
+#tam h2{font-size:24px}#tam h3{font-size:19px;margin-top:20px;margin-bottom:6px}#tamcuon p{margin-top:0;margin-bottom:0}#tamcuon .ph{color:var(--mo);margin-top:6px;font-size:14px;line-height:1.45}
 #dongtam{position:absolute;top:12px;right:12px;font:inherit;font-weight:600;color:var(--ink);background:var(--sau);border:0;border-radius:4px;min-height:44px;padding:0 16px;cursor:pointer}#dongtam:hover{color:var(--nen)}
-#sao{border:0;padding:0;margin-top:18px;display:flex;flex-wrap:wrap;align-items:center}#sao legend{padding:0;font-weight:600}#sao label{position:relative;display:grid;place-items:center;width:44px;height:44px;margin-left:-8px;margin-right:8px;cursor:pointer}#sao input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-#sao svg{width:28px;height:28px;fill:none;stroke:var(--mo);stroke-width:1.6;stroke-linejoin:round}#sao .sang svg{fill:#ffc85c;stroke:#ffc85c}#sao label:has(:focus-visible){outline:3px solid var(--nen);border-radius:4px}#sao button{font:inherit;font-size:14px;color:var(--mo);background:none;border:0;min-height:44px;padding:0 6px;cursor:pointer;text-decoration:underline}
+#sao{border:0;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:center}#sao label{position:relative;display:grid;place-items:center;width:26px;height:32px;cursor:pointer}#sao label:first-of-type{margin-left:-4px}#sao input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#sao svg{width:18px;height:18px;fill:none;stroke:var(--mo);stroke-width:1.8;stroke-linejoin:round}#sao .sang svg{fill:#ffc85c;stroke:#ffc85c}#sao label:has(:focus-visible){outline:3px solid var(--nen);border-radius:4px}#sao button{font:inherit;font-size:13px;color:var(--mo);background:none;border:0;min-height:32px;padding:0 4px;cursor:pointer;text-decoration:underline}
 #tamnut{display:flex;gap:12px;padding:14px 24px;background:var(--sau)}#tamnut>*{flex:1;justify-content:center;text-align:center}#luu{font:inherit;font-weight:600;color:var(--ink);background:none;border:1px solid var(--mo);border-radius:4px;min-height:48px;cursor:pointer}#luu:hover{background:#ffffff1a}#luu[aria-pressed=true]{background:var(--ink);color:var(--sau);border-color:var(--ink)}
 .s[aria-current] .b{outline:3px solid var(--nen);outline-offset:1px}
 @media(min-width:1280px){#ke:has(#tam[open]){margin-right:420px}}
@@ -202,11 +202,11 @@ footer{background:var(--sau);color:var(--mo);font-size:14px;padding:0 max(5vw,20
   const veSao = () => {
     const n = cua[tam]?.s || 0, f = $('sao');
     f.querySelectorAll('label').forEach((l, i) => { l.classList.toggle('sang', i < n); l.firstChild.checked = i + 1 === n; });
-    f.querySelector('button').hidden = !n;
+    f.querySelector('button').hidden = !n; f.querySelector('button').setAttribute('aria-label', 'Bỏ chấm sao');
   };
   const moTam = k => {
     const [, t, tg, , dai] = SACH.get(k); tam = k;
-    $('tamcuon').innerHTML = `<div class="to"><picture><source srcset="bia/${k}.avif" type="image/avif"><img alt="" src="bia/${k}.jpg" width="480" height="640"></picture></div><h2 id="tamten">${t}</h2><p class="ph">${tg} · ${dai}</p><fieldset id="sao"><legend>Bạn chấm mấy sao?</legend>${[1, 2, 3, 4, 5].map(i => `<label><input type="radio" name="sao" value="${i}" aria-label="${i} sao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></label>`).join('')}<button type="button">Bỏ chấm</button></fieldset><h3>Tóm tắt</h3><p>${TOM[k]}</p><h3>Tác giả</h3><p>${AI[tg]}</p>`;
+    $('tamcuon').innerHTML = `<div class="to"><picture><source srcset="bia/${k}.avif" type="image/avif"><img alt="" src="bia/${k}.jpg" width="480" height="640"></picture><div><h2 id="tamten">${t}</h2><p class="ph">${tg} · ${dai}</p><fieldset id="sao" aria-label="Bạn chấm mấy sao?">${[1, 2, 3, 4, 5].map(i => `<label><input type="radio" name="sao" value="${i}" aria-label="${i} sao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></label>`).join('')}<button type="button">Bỏ</button></fieldset></div></div><h3>Tóm tắt</h3><p>${TOM[k]}</p><h3>Tác giả</h3><p>${AI[tg]}</p>`;
     $('tamcuon').scrollTop = 0; veNut(); veSao(); danhDau();
     $('sao').onchange = e => { suaCua(tam, { s: +e.target.value }); veSao(); };
     $('sao').querySelector('button').onclick = () => { suaCua(tam, { s: 0 }); veSao(); $('sao').querySelector('input').focus(); };
