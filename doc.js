@@ -97,6 +97,8 @@
 mark{color:inherit;background:var(--g);border-radius:2px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 mark.co{border-bottom:2px solid currentColor}mark.nhay{outline:3px solid var(--a);outline-offset:2px}
 .g-vang{--g:#ffc80066}.g-luc{--g:#35c46a55}.g-lam{--g:#3f9dff55}.g-hong{--g:#ff6fa655}
+@supports(color:light-dark(red,red)){mark{color:light-dark(var(--ink),var(--c))}.o i{background:light-dark(var(--g),var(--c))!important}
+.g-vang{--g:light-dark(#ffc80066,#3d3523);--c:#f5dda0}.g-luc{--g:light-dark(#35c46a55,#20382d);--c:#a8e0bf}.g-lam{--g:light-dark(#3f9dff55,#22344f);--c:#aed0fa}.g-hong{--g:light-dark(#ff6fa655,#43293a);--c:#f6b8d1}}
 #gt,#gs,#gb{font:15px/1.45 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--q);box-shadow:0 6px 28px #0005;position:fixed;z-index:20}
 #gt[hidden],#gs[hidden],#gb[hidden]{display:none}
 #gt{display:flex;align-items:center;gap:2px;padding:4px;border-radius:8px}
@@ -409,6 +411,7 @@ mark.co{border-bottom:2px solid currentColor}mark.nhay{outline:3px solid var(--a
 .sn-h{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 4px}#sn .sn-r+.sn-h{padding-top:4px}#sn .td-c{border:1px solid var(--q)}#sn .td-c[aria-pressed=true]{background:var(--a);color:var(--bg);border-color:var(--a)}
 #sn header button:first-child{margin-left:-12px}.sn-d{padding:0 16px}.sn-t{display:flex;align-items:start;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--l)}.sn-t div{min-width:0}.sn-t strong,.sn-t small{display:block}.sn-t small{color:var(--q)}#sn .sn-a{background:var(--a);color:var(--bg);margin:14px 16px 4px}
 ::highlight(cu-tra){background-color:#ffc80077}
+@supports(color:light-dark(red,red)){::selection{background-color:light-dark(#b9d2f5,#46557a);color:light-dark(#22252a,#fff)}::highlight(cu-tra){background-color:light-dark(#ffc80077,#eb9c93);color:light-dark(#22252a,#16181c)}}
 [lang]:is(.en,.gr,.de,.it):not(#td *){cursor:pointer}
 @media(min-width:981px){.cot .p{grid-template-columns:200px minmax(0,1080px);gap:72px;max-width:1400px}.cot main>:not(section,footer),.cot section>:not(article,.td-cap,.k),.cot article>:not(.td-cap){max-width:660px}
 .cot .td-cap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px}.cot .td-goc>:first-child{margin-top:0}}
