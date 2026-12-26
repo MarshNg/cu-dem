@@ -398,7 +398,7 @@ mark.co{border-bottom:2px solid currentColor}mark.nhay{outline:3px solid var(--a
   const dat = r => {
     if (HEP.matches) { td.style.cssText = ''; const q = r.getBoundingClientRect(), t = innerHeight - td.offsetHeight; if (lop.length === 1 && q.bottom > t - 12) scrollBy({ top: q.bottom - t + 40, behavior: 'smooth' }); return; }
     const q = [...r.getClientRects()].find(x => x.width) || r.getBoundingClientRect(), W = td.offsetWidth, duoi = innerHeight - q.bottom - 20, tren = q.top - 20, d = duoi >= 300 || duoi >= tren;
-    td.style.left = Math.max(10, Math.min(innerWidth - W - 10, q.left - 20)) + 'px'; td.style.maxHeight = Math.min(lop.at(-1).wk ? 580 : 460, Math.max(160, d ? duoi : tren)) + 'px';
+    td.style.left = Math.max(10, Math.min(document.documentElement.clientWidth - W - 10, q.left - 20)) + 'px'; td.style.maxHeight = Math.min(lop.at(-1).wk ? 580 : 460, Math.max(160, d ? duoi : tren)) + 'px';
     td.style.top = d ? q.bottom + 8 + 'px' : 'auto'; td.style.bottom = d ? 'auto' : innerHeight - q.top + 8 + 'px';
   };
   const tra = async (c, sau, chon) => {
