@@ -1,5 +1,5 @@
 // Giu trang trong may: co ban luu thi hien ngay, dong thoi lay ban moi cho lan sau.
-const KHO = 'cu-dem-33';
+const KHO = 'cu-dem-34';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('cu-dem-') && k !== KHO).map(k => caches.delete(k)))).then(() => clients.claim())));
 self.addEventListener('fetch', e => {
