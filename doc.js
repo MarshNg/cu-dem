@@ -314,32 +314,103 @@ mark.co{border-bottom:2px solid currentColor}mark.nhay{outline:3px solid var(--a
     if (m[2]) { const d = tao('details', {}, tao('summary', { textContent: `Thành ngữ (${m[2].length})` })); for (const [t, ds] of m[2]) d.append(tao('p', { className: 'td-t', textContent: t, lang: l }), veNghia(ds, ln, l)); e.append(d); }
     return e;
   };
+  // ---- Wikipedia hien ngay trong bang; Google mo cua so rieng vi khong cho nhung.
+  const MW = { grc: 'el' }, WTEN = { ...TEN, el: 'Tiếng Hy Lạp' };
+  const hoi = async (w, q) => { const r = await fetch(`https://${w}.wikipedia.org/w/api.php?` + new URLSearchParams({ origin: '*', format: 'json', formatversion: 2, redirects: 1, ...q })); if (!r.ok) throw r.status; return r.json(); };
+  // Bai Hy Lap hien dai chi dung mot dau sac.
+  const chuTra = kq => { const w = kq.chon || kq.muc?.[0]?.[0] || kq.w; return kq.l === 'grc' ? w.normalize('NFD').replace(/[\u0313\u0314\u0345]/g, '').replace(/[\u0300\u0342]/g, '\u0301').normalize('NFC') : w; };
+  const THE = new Set(['P', 'B', 'STRONG', 'I', 'EM', 'UL', 'OL', 'LI', 'H2', 'H3', 'H4', 'BLOCKQUOTE', 'SUB', 'SUP', 'BR', 'DL', 'DT', 'DD']);
+  const BO_WK = 'style,script,table,figure,img,audio,video,.reference,.mw-editsection,.navbox,.infobox,.thumb,.gallery,.hatnote,.noprint,.shortdescription,.mw-empty-elt,.metadata,.reflist,.references,.toc,.mw-kartographer-container,.sistersitebox,.portalbox,.ambox,.sidebar,.side-box,annotation';
+  // Dung lai tung the duoc phep, khong dua HTML ngoai vao trang.
+  const loc = (n, w, ra) => {
+    for (const c of n.childNodes) {
+      if (c.nodeType === 3) { ra.append(c.data); continue; }
+      if (c.nodeType !== 1 || c.matches(BO_WK) || /display:\s*none/.test(c.getAttribute('style') || '')) continue;
+      const h = c.tagName === 'A' && c.getAttribute('href'), m = h && h.match(/^(?:https?:\/\/[^/]+)?\/wiki\/([^#?]+)/), t = m && decodeURIComponent(m[1]).replace(/_/g, ' ');
+      if (t && !/^[^ :]+:\S/.test(t)) { const b = tao('a', { href: `https://${w}.wikipedia.org/wiki/${m[1]}`, onclick: e => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); moBai(w, t); } }); loc(c, w, b); if (b.textContent.trim()) ra.append(b); continue; }
+      if (THE.has(c.tagName)) { const e = tao(c.tagName); loc(c, w, e); if (e.textContent.trim() || c.tagName === 'BR') ra.append(e); } else loc(c, w, ra);
+    }
+    return ra;
+  };
+  const taiBai = async (o, w, t, het) => {
+    const [a, b] = await Promise.all([
+      hoi(w, { action: 'parse', page: t, prop: 'text', disableeditsection: 1, disabletoc: 1, ...(het ? {} : { section: 0 }) }),
+      hoi(w, { action: 'query', titles: t, prop: 'pageimages|langlinks', piprop: 'thumbnail', pithumbsize: 640, lllimit: 'max' })]);
+    if (a.error) throw a.error.code;
+    const g = b.query?.pages?.[0] || {}, d = new DOMParser().parseFromString(a.parse.text, 'text/html');
+    Object.assign(o, { w, t: a.parse.title, than: loc(d.querySelector('.mw-parser-output') || d.body, w, tao('div', { className: 'td-w', lang: w })), anh: g.thumbnail?.source, ds: null, het, noi: { [w]: a.parse.title, ...Object.fromEntries((g.langlinks || []).map(x => [x.lang, x.title])) } });
+  };
+  const lamWk = async (o, lam) => { o.cho = true; o.loi = false; ve(); try { await lam(); } catch { o.loi = true; } o.cho = false; if (lop.at(-1) === o) ve(); };
+  const moBai = (w, t) => { const cu = lop.at(-1), o = { wk: true, w, q: t, goc: cu.goc, tu: cu.tu }; lop.push(o); lamWk(o, () => taiBai(o, w, t)); };
+  const timBai = (o, w) => lamWk(o, async () => {
+    const d = await hoi(w, { action: 'query', list: 'search', srsearch: o.q, srlimit: 8, srprop: 'snippet' });
+    Object.assign(o, { w, than: null, ds: (d.query?.search || []).map(x => [x.title, new DOMParser().parseFromString(x.snippet, 'text/html').body.textContent]) });
+  });
+  // Tim bai dung ten o Wikipedia cua thu tieng do, roi sang ban tieng Viet, hoac tieng Anh, neu co.
+  const moWk = tu => {
+    const w = MW[tu.l] || tu.l, q = chuTra(tu), o = { wk: true, w, q, goc: w, tu }; lop.push(o);
+    lamWk(o, async () => {
+      const g = q.length < 200 && (await hoi(w, { action: 'query', titles: q.replace(/[|#<>[\]{}]/g, ' '), prop: 'langlinks', lllimit: 'max' })).query?.pages?.[0];
+      if (g && !g.missing && !g.invalid) { const n = Object.fromEntries((g.langlinks || []).map(x => [x.lang, x.title])), v = w === 'vi' || w === 'en' ? w : n.vi ? 'vi' : n.en ? 'en' : w; await taiBai(o, v, v === w ? g.title : n[v]); }
+      else await timBai(o, w);
+    });
+  };
+  const google = (t, href) => tao('a', { textContent: t + ' ↗', href, target: '_blank', rel: 'noopener', onclick: e => { if (HEP.matches || e.ctrlKey || e.metaKey) return; const c = window.open(href, 'cu-google', `popup,width=980,height=720,left=${Math.max(0, screenX + 80)},top=${Math.max(0, screenY + 60)}`); if (c) { e.preventDefault(); try { c.opener = null; } catch {} } } });
+  const thanhTab = (tu, wk) => {
+    const q = encodeURIComponent((tu.chon || tu.w).slice(0, 1500)), a = encodeURIComponent((tu.chon || tu.muc?.[0]?.[0] || tu.w).slice(0, 200));
+    const t1 = nut('Từ điển', () => { if (wk) { while (lop.length > 1 && lop.at(-1).wk) lop.pop(); ve(); } }), t2 = nut('Wikipedia', () => { if (!wk) moWk(tu); });
+    t1.setAttribute('aria-pressed', !wk); t2.setAttribute('aria-pressed', !!wk);
+    return tao('div', { className: 'td-tab' }, t1, t2, google('Google Dịch', `https://translate.google.com/?sl=${{ grc: 'el' }[tu.l] || tu.l}&tl=${tu.l === 'vi' ? 'en' : 'vi'}&op=translate&text=${q}`), google('Google Ảnh', `https://www.google.com/search?udm=2&hl=vi&q=${a}`));
+  };
+  const veWk = o => {
+    const than = tao('div', { className: 'td-b' }), mo = (t, h) => tao('a', { textContent: t, href: h, target: '_blank', rel: 'noopener' });
+    const tieng = [...new Set(o.than ? ['vi', 'en', o.goc] : ['vi', 'en', o.goc])].filter(x => x === o.w || !o.than || o.noi[x]);
+    if (!o.cho && !o.loi && tieng.length > 1) than.append(tao('div', { className: 'td-l' }, ...tieng.map(x => { const b = nut(WTEN[x] || x, () => { if (x === o.w) return; if (o.than) lamWk(o, () => taiBai(o, x, o.noi[x])); else timBai(o, x); }); b.setAttribute('aria-pressed', x === o.w); return b; })));
+    const web = `https://${o.w}.wikipedia.org/wiki/`;
+    if (o.cho) than.append(tao('p', { textContent: 'Đang tải Wikipedia…' }));
+    else if (o.loi) than.append(tao('p', {}, 'Không tải được Wikipedia ở đây. ', mo('Mở trên Wikipedia', web + 'Special:Search?search=' + encodeURIComponent(o.q))));
+    else if (o.ds) {
+      than.append(tao('p', { className: 'td-d', textContent: o.ds.length ? `Các bài có nhắc tới “${o.q}”` : `Wikipedia không có bài nào về “${o.q}”.` }));
+      for (const [t, m] of o.ds) than.append(tao('div', { className: 'td-k' }, nut(t, () => moBai(o.w, t)), tao('p', { textContent: m, lang: o.w })));
+    } else {
+      than.append(tao('div', { className: 'td-h' }, tao('strong', { textContent: o.t, lang: o.w })));
+      if (o.anh) than.append(tao('img', { src: o.anh, alt: '', className: 'td-a', loading: 'lazy', referrerPolicy: 'no-referrer' }));
+      than.append(o.than);
+      const h = tao('div', { className: 'td-l' }); if (!o.het) h.append(nut('Đọc cả bài', () => lamWk(o, () => taiBai(o, o.w, o.t, true)))); h.append(nut('Tìm bài khác', () => { const n = { wk: true, w: o.w, q: o.q, goc: o.goc, tu: o.tu }; lop.push(n); timBai(n, o.w); })); than.append(h);
+      than.append(tao('p', { className: 'td-g' }, 'Wikipedia, CC BY-SA 4.0. ', mo('Mở trên Wikipedia', web + encodeURIComponent(o.t.replace(/ /g, '_')))));
+    }
+    return than;
+  };
   const ve = () => {
-    const kq = lop.at(-1), than = tao('div', { className: 'td-b' });
+    const dau = lop.at(-1), wk = dau.wk, tu = wk ? dau.tu : dau;
+    if (wk) { const than = veWk(dau); td.replaceChildren(tao('header', {}, nut('← Lùi', () => { lop.pop(); ve(); }), tao('span', { textContent: '' }), nut('Đóng', dong)), thanhTab(tu, true), than); td.hidden = false; dat(lop[0].r); return; }
+    const kq = dau, than = tao('div', { className: 'td-b' });
     const lui = nut('← Lùi', () => { lop.pop(); ve(); }, { hidden: lop.length < 2 });
     if (kq.loi) than.append(tao('p', { textContent: 'Chưa tải được từ điển. Hãy kiểm tra mạng rồi bấm lại vào chữ này.' }));
     else if (!kq.muc.length) than.append(tao('div', { className: 'td-h' }, tao('strong', { textContent: kq.w, lang: kq.l, dir: 'auto' })), tao('p', { textContent: NGUON[kq.l] ? 'Từ điển này không có chữ này. Có thể đây là tên riêng hoặc cách viết cổ.' : 'Chưa có từ điển cho thứ tiếng này.' }));
     else than.append(...kq.muc.map(m => veMuc(kq, m)));
     than.append(tao('p', { className: 'td-g' }, NGUON[kq.l] ? NGUON[kq.l] + ' ' : '', tao('a', { textContent: 'Xem trên Wiktionary', href: wiki(kq.muc?.[0]?.[0] || kq.w, kq.l), target: '_blank', rel: 'noopener' })));
-    td.replaceChildren(tao('header', {}, lui, tao('span', { textContent: TEN[kq.l] || '' }), nut('Đóng', dong)), than);
+    if (kq.chon) than.prepend(tao('p', { className: 'td-d', textContent: 'Wikipedia và Google tra cả đoạn đã chọn.' }));
+    td.replaceChildren(tao('header', {}, lui, tao('span', { textContent: TEN[kq.l] || '' }), nut('Đóng', dong)), thanhTab(kq, false), than);
     td.hidden = false; than.scrollTop = 0; dat(lop[0].r);
   };
   const HEP = matchMedia('(max-width:720px)');
   const dat = r => {
     if (HEP.matches) { td.style.cssText = ''; const q = r.getBoundingClientRect(), t = innerHeight - td.offsetHeight; if (lop.length === 1 && q.bottom > t - 12) scrollBy({ top: q.bottom - t + 40, behavior: 'smooth' }); return; }
     const q = [...r.getClientRects()].find(x => x.width) || r.getBoundingClientRect(), W = td.offsetWidth, duoi = innerHeight - q.bottom - 20, tren = q.top - 20, d = duoi >= 300 || duoi >= tren;
-    td.style.left = Math.max(10, Math.min(innerWidth - W - 10, q.left - 20)) + 'px'; td.style.maxHeight = Math.min(460, Math.max(160, d ? duoi : tren)) + 'px';
+    td.style.left = Math.max(10, Math.min(innerWidth - W - 10, q.left - 20)) + 'px'; td.style.maxHeight = Math.min(lop.at(-1).wk ? 580 : 460, Math.max(160, d ? duoi : tren)) + 'px';
     td.style.top = d ? q.bottom + 8 + 'px' : 'auto'; td.style.bottom = d ? 'auto' : innerHeight - q.top + 8 + 'px';
   };
-  const tra = async (c, sau) => {
+  const tra = async (c, sau, chon) => {
     if (!c) return;
     const lan = moi = {}, kq = await traCho(c);
     if (lan !== moi) return;
     if (!sau) { lop.length = 0; to(kq.r); }
+    if (chon && /\s/.test(chon) && chon.toLowerCase() !== kq.w.toLowerCase()) kq.chon = chon;
     lop.push(kq); ve();
   };
-  window.cuTra = v => tra(taiChon(v));
-  td.addEventListener('click', e => { if (e.target.closest('button,a,summary') || !getSelection().isCollapsed) return; const c = taiDiem(e.clientX, e.clientY); if (c && e.target.closest('[lang]') !== document.documentElement) tra(c, true); });
+  window.cuTra = v => tra(taiChon(v), false, v.toString().replace(/\s+/g, ' ').trim());
+  td.addEventListener('click', e => { if (e.target.closest('button,a,summary') || !getSelection().isCollapsed) return; const c = taiDiem(e.clientX, e.clientY); if (c && NGUON[c.l] && e.target.closest('[lang]') !== document.documentElement) tra(c, true); });
 
   // ---- Bang song ngu
   const cu = [...document.querySelectorAll('.bt button[data-k], header #b')], CHONG = '.en,.gr,.de';
@@ -406,6 +477,10 @@ mark.co{border-bottom:2px solid currentColor}mark.nhay{outline:3px solid var(--a
 .td-o{margin:0;padding:0}ol.td-o{padding-left:22px}.td-o li{margin:0 0 5px}.td-e{color:var(--q);font-size:14px;margin:2px 0 4px;padding-left:12px}.td-e .td-v{font-style:italic}
 .td-n:hover,.td-v:hover{cursor:pointer}#td details{margin-top:10px}#td summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:600}
 #td .td-g{margin-top:14px;padding-top:8px;border-top:1px solid var(--l);font-size:13px;color:var(--q)}.td-g a{color:var(--a)}
+.td-tab{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--l);padding:0 6px}.td-tab>*,#td .td-tab button{flex:1 0 auto;justify-content:center;border-radius:0;padding:0 7px;font:600 14px/1.3 system-ui,"Segoe UI",sans-serif;box-shadow:inset 0 -2px transparent}.td-tab a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;white-space:nowrap}.td-tab a:hover{background:var(--t)}.td-tab a:focus-visible{outline:2px solid var(--a);outline-offset:-2px}#td .td-tab [aria-pressed=true]{color:var(--a);box-shadow:inset 0 -2px var(--a)}
+.td-l{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px -12px}#td .td-l button{color:var(--q)}#td .td-l button[aria-pressed=true]{color:var(--a)}
+.td-a{display:block;max-width:100%;max-height:240px;border-radius:6px;margin:8px 0 10px}.td-w a,.td-b p a{color:var(--a)}#td .td-w p{margin:0 0 10px}.td-w ul,.td-w ol{padding-left:22px;margin:0 0 10px}.td-w h2,.td-w h3,.td-w h4{font:700 17px/1.35 system-ui,"Segoe UI",sans-serif;margin:16px 0 6px}
+#td .td-k{border-bottom:1px solid var(--l);padding:4px 0 8px}#td .td-k button{padding:0;color:var(--a);white-space:normal}#td .td-k p{margin:0;color:var(--q);font-size:14px}
 #nsn{background:var(--t);width:100%;margin:0 0 14px}#nsn:hover{color:var(--a)}
 #sn{right:14px;top:14px;padding-bottom:12px;max-height:calc(100vh - 28px);overflow:auto}#sn>p{padding:0 16px;color:var(--q)}#sn .sn-r{margin:12px 0 0}#sn>button{margin:2px 4px 0}
 .sn-h{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 4px}#sn .sn-r+.sn-h{padding-top:4px}#sn .td-c{border:1px solid var(--q)}#sn .td-c[aria-pressed=true]{background:var(--a);color:var(--bg);border-color:var(--a)}
