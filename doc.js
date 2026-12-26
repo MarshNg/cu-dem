@@ -86,7 +86,7 @@
         vt += n.length;
         if (y <= x) continue;
         const g = n.splitText(x); g.splitText(y - x);
-        const e = tao('mark', { className: 'g-' + m.m + (m.g ? ' co' : '') }); e.dataset.g = m.id;
+        const e = tao('mark', { className: 'g-' + m.m + (m.s === 'xong' ? ' da' : m.g ? ' co' : '') }); e.dataset.g = m.id;
         g.replaceWith(e); e.append(g);
       }
     }
@@ -95,7 +95,7 @@
 
   document.head.append(tao('style', { textContent: `
 mark{color:inherit;background:var(--g);border-radius:2px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-mark.co{border-bottom:2px solid currentColor}mark.nhay{outline:3px solid var(--a);outline-offset:2px}
+mark.co{border-bottom:2px solid currentColor}mark.da{background:none;color:inherit;border-bottom:2px dotted var(--q)}mark.nhay{outline:3px solid var(--a);outline-offset:2px}
 .g-vang{--g:#ffc80066}.g-luc{--g:#35c46a55}.g-lam{--g:#3f9dff55}.g-hong{--g:#ff6fa655}
 @supports(color:light-dark(red,red)){mark{color:light-dark(var(--ink),var(--c))}.o i{background:light-dark(var(--g),var(--c))!important}
 .g-vang{--g:light-dark(#ffc80066,#3d3523);--c:#f5dda0}.g-luc{--g:light-dark(#35c46a55,#20382d);--c:#a8e0bf}.g-lam{--g:light-dark(#3f9dff55,#22344f);--c:#aed0fa}.g-hong{--g:light-dark(#ff6fa655,#43293a);--c:#f6b8d1}}
@@ -107,7 +107,7 @@ mark.co{border-bottom:2px solid currentColor}mark.nhay{outline:3px solid var(--a
 #gt .o,#gs .o{padding:0}.o i{width:26px;height:26px;border-radius:50%;background:linear-gradient(var(--g),var(--g)),var(--bg);border:1px solid var(--q)}.o[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 #gs{left:50%;translate:-50% 0;bottom:20px;width:min(460px,calc(100vw - 24px));padding:14px;border-radius:10px}
 #gs textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;resize:vertical;font:16px/1.5 system-ui,sans-serif;color:inherit;background:var(--t);border:1px solid var(--q);border-radius:6px;padding:10px 12px}
-#gs .h2{display:flex;align-items:center;margin:0 0 8px}#gs .ch{display:flex;align-items:center;justify-content:space-between;margin-top:8px}#gs .ch .xong{background:var(--ink);color:var(--bg)}
+#gs .hs{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}#gs .hs[hidden]{display:none}#gs .h2{display:flex;align-items:center;margin:0 0 8px}#gs .ch{display:flex;align-items:center;justify-content:space-between;margin-top:8px}#gs .ch .xong{background:var(--ink);color:var(--bg)}
 #gb{left:50%;translate:-50% 0;bottom:20px;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 16px;border-radius:8px;width:max-content;max-width:calc(100vw - 24px)}
 @media(max-width:720px){#gt{left:50%!important;top:auto!important;translate:-50% 0;bottom:14px}}
 @media(max-width:380px){#gt button{padding:0 9px}#gt .o{min-width:38px}}
@@ -129,17 +129,20 @@ mark.co{border-bottom:2px solid currentColor}mark.nhay{outline:3px solid var(--a
 
   const o = tao('textarea', { placeholder: 'Bạn nghĩ gì về đoạn này?' }); o.setAttribute('aria-label', 'Ghi chú');
   let hen = 0;
-  const ghiLai = () => { clearTimeout(hen); hen = 0; const m = ds.get(dangMo); if (m && m.g !== o.value.trim()) doi(m, { g: o.value.trim() }); };
+  const ghiLai = () => { clearTimeout(hen); hen = 0; const m = ds.get(dangMo); if (m && m.g !== o.value.trim()) { doi(m, { g: o.value.trim(), ...(m.s ? { s: '' } : {}) }); xemSua(); } };
+  // Ghi chu da duoc sua: hien loi tra loi, va nut mo lai neu chua ung.
+  const loiSua = tao('span'), hangSua = tao('div', { className: 'hs', hidden: true }, loiSua, tao('button', { type: 'button', textContent: 'Chưa ưng', onclick: () => { const m = ds.get(dangMo); if (m) doi(m, { s: '' }); xemSua(); o.focus(); } }));
+  const xemSua = () => { const m = ds.get(dangMo); hangSua.hidden = m?.s !== 'xong'; loiSua.textContent = 'Đã sửa. ' + (m?.tl || ''); };
   o.addEventListener('input', () => { clearTimeout(hen); hen = setTimeout(ghiLai, 500); });
   const dong = () => { if (dangMo) ghiLai(); dangMo = null; gs.hidden = true; };
   const soMau = () => gs.querySelectorAll('.o').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === ds.get(dangMo)?.m));
   const gs = tao('div', { id: 'gs', hidden: true },
-    tao('div', { className: 'h2' }, ...oMau(k => { mauCuoi = k; doi(ds.get(dangMo), { m: k }); soMau(); })), o,
+    tao('div', { className: 'h2' }, ...oMau(k => { mauCuoi = k; doi(ds.get(dangMo), { m: k }); soMau(); })), hangSua, o,
     tao('div', { className: 'ch' },
       tao('button', { type: 'button', textContent: 'Xoá', onclick: () => { clearTimeout(hen); const m = ds.get(dangMo); dangMo = null; gs.hidden = true; if (!m) return; vua = { ...m, g: o.value.trim() }; doi(m, { x: 1 }); bao('Đã xoá.', 'Hoàn tác', () => { doi(vua, { x: 0 }); }); } }),
       tao('button', { type: 'button', className: 'xong', textContent: 'Xong', onclick: () => dong() })));
   gs.setAttribute('role', 'dialog'); gs.setAttribute('aria-label', 'Ghi chú');
-  const mo = (id, go) => { const m = ds.get(id); if (!m) return; dong(); an(); gb.hidden = true; dangMo = id; o.value = m.g; gs.hidden = false; soMau(); if (go) o.focus({ preventScroll: true }); };
+  const mo = (id, go) => { const m = ds.get(id); if (!m) return; dong(); an(); gb.hidden = true; dangMo = id; o.value = m.g; gs.hidden = false; soMau(); xemSua(); if (go) o.focus({ preventScroll: true }); };
 
   const gb = tao('div', { id: 'gb', hidden: true }); gb.setAttribute('role', 'status');
   let henBao = 0;
