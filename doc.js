@@ -424,25 +424,27 @@ mark.co{border-bottom:2px solid currentColor}mark.nhay{outline:3px solid var(--a
   const gom = () => {
     if (daGom) return; daGom = true;
     document.querySelectorAll(CHONG).forEach(o => {
-      if (!o.isConnected || o.tagName === 'SPAN' || o.parentElement.className === 'td-goc') return;
+      if (o.tagName === 'SPAN' || o.closest('.td-goc')) return;
       const goc = tao('div', { className: 'td-goc' }), dich = tao('div', { className: 'td-dich' }), v = [];
       for (let k = o.previousElementSibling; k && k.matches('p:not(.nd,.kh),figure.sv,blockquote,ul:not(.nt),ol'); k = k.previousElementSibling) v.unshift(k);
       if (!v.length) return;
-      const ng = []; for (let k = o; k?.matches?.(CHONG); k = k.nextElementSibling) ng.push(k);
-      // Moi ben co cung so doan nho thi ghep tung doan mot.
-      if (v.length > 1 && v.every(x => x.tagName === 'P') && ng.every(x => x.tagName === 'DIV' && x.children.length === v.length)) {
-        const con = ng.map(x => [...x.children]);
-        v.forEach((x, i) => { const c = tao('div', { className: 'td-cap' }), d = tao('div', { className: 'td-dich' }), g = tao('div', { className: 'td-goc' }, ...ng.map((y, j) => { const z = y.cloneNode(false); z.append(con[j][i]); return z; })); x.before(c); d.append(x); c.append(d, g); });
-        ng.forEach(x => x.remove()); return;
-      }
-      v[0].before(tao('div', { className: 'td-cap' }, dich, goc)); dich.append(...v); goc.append(...ng);
+      const ng = []; for (let k = o; k?.matches?.(CHONG + ',.vt'); k = k.nextElementSibling) ng.push(k);
+      const cap = tao('div', { className: 'td-cap' }, dich, goc); v[0].before(cap); dich.append(...v); goc.append(...ng);
+      // Moi doan Viet mot hang; nguyen van cua doan nao nam ngang doan do. Hang le cho thu tieng dau, hang chan cho thu tieng sau.
+      const doan = v.filter(x => x.tagName === 'P'), hang = new Map(v.map((x, i) => [x, i]));
+      v.forEach((x, i) => { x.style.gridRow = `${2 * i + 1} / span 2`; });
+      ng.filter(x => !x.matches('.vt')).forEach((x, j) => {
+        const con = [...x.children].filter(y => y.matches('.dg') || x.tagName === 'DIV');
+        if (con.length > 1 && con.length === doan.length) { x.classList.add('nh'); con.forEach((y, i) => { y.style.setProperty('--h', 2 * hang.get(doan[i]) + 1); y.style.setProperty('--j', j ? 1 : 0); }); }
+        else if (v.length > 1) x.style.gridRow = `1 / span ${2 * v.length}`; else { x.style.setProperty('--h', 1); x.style.setProperty('--j', j ? 1 : 0); }
+      });
     });
   };
   const giuCho = lam => {
     const a = [...document.querySelectorAll('article,section>p,.t')].find(x => x.getBoundingClientRect().bottom > 60), y = a?.getBoundingClientRect().top;
     lam(); if (a && scrollY > 200) scrollBy({ top: a.getBoundingClientRect().top - y, behavior: 'instant' });
   };
-  const cot = () => giuCho(() => { const c = hai && nho.cot && matchMedia('(min-width:981px)').matches && cu.some(bat); if (c) gom(); document.body.classList.toggle('cot', !!c); });
+  const cot = () => giuCho(() => { const c = hai && nho.cot && matchMedia('(min-width:981px)').matches && cu.some(bat); if (c) gom(); document.body.classList.toggle('cot', !!c); document.body.classList.toggle('mot', cu.filter(bat).length === 1); });
   const sn = tao('div', { id: 'sn', hidden: true }); sn.setAttribute('role', 'dialog'); sn.setAttribute('aria-label', 'Song ngữ và tra từ');
   const nutSn = nut(cu.length ? 'Song ngữ' : 'Tra từ', () => { if (sn.hidden) moSn(); else sn.hidden = true; }, { id: 'nsn' });
   const demTu = () => { const o = sn.querySelector('#ntu'); if (o) o.textContent = `Từ đã lưu (${Object.keys(docTu()).length})`; };
@@ -489,7 +491,9 @@ mark.co{border-bottom:2px solid currentColor}mark.nhay{outline:3px solid var(--a
 @supports(color:light-dark(red,red)){::selection{background-color:light-dark(#b9d2f5,#46557a);color:light-dark(#22252a,#fff)}::highlight(cu-tra){background-color:light-dark(#ffc80077,#eb9c93);color:light-dark(#22252a,#16181c)}}
 [lang]:is(.en,.gr,.de,.it):not(#td *){cursor:pointer}
 @media(min-width:981px){.cot .p{grid-template-columns:200px minmax(0,1080px);gap:72px;max-width:1400px}.cot main>:not(section,footer),.cot section>:not(article,.td-cap,.k),.cot article>:not(.td-cap){max-width:660px}
-.cot .td-cap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px}.cot .td-goc>:first-child{margin-top:0}}
+.cot .td-cap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px;align-items:start}.cot .td-dich,.cot .td-goc,.cot.e .en.nh,.cot.g .gr.nh,.cot.d .de.nh{display:contents}
+.cot .td-dich>*{grid-column:1;margin-top:0}.cot .td-goc>*,.cot .nh>*{grid-column:2;margin-top:0}.cot .nh>*{display:block;margin-bottom:16px}.cot .td-goc>*,.cot .nh>*{grid-row:calc(var(--h,1) + var(--j,0))}.cot.mot .td-goc>*,.cot.mot .nh>*{grid-row:var(--h,1) / span 2}
+.cot.mot .td-goc>*{font-size:19px;line-height:1.75}}
 @media(max-width:980px){#nsn{position:fixed;right:14px;bottom:14px;width:auto;margin:0;z-index:3;background:var(--bg);box-shadow:0 0 0 1px var(--q)}}
 @media(max-width:720px){#td{left:0;right:0;bottom:0;top:auto;width:auto;max-height:56vh;border-radius:14px 14px 0 0;border-width:1px 0 0}#sn{left:10px;right:10px;top:auto;bottom:10px;width:auto}}
 @media print{#td,#sn,#nsn{display:none!important}}` }));
