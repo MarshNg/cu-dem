@@ -1,0 +1,1 @@
+cuTD("en-x",{"f":{},"d":{"x":["eks",[["danh từ, số nhiều Xs, X's",[["x"],["10 (chữ số La mã)"],["(toán học) ẩn số x"],["yếu tố ảnh hưởng không lường được"]]]]],"xi":["",[["",[["ski (&#958;)"]]]]],"xanthippe":["zæn'θipi",[["danh từ",[["Xanthippe người vợ lăng loàn"]]]]]}})

@@ -48,7 +48,7 @@ main{background:var(--sau);padding:clamp(32px,5vw,64px) max(5vw,20px)}
 footer{background:var(--sau);color:var(--mo);font-size:14px;padding:0 max(5vw,20px) 48px}footer p{max-width:1160px;margin:0 auto 6px}
 </style>
 <main id="sach"></main>
-<footer><p>Bản dịch và chú thích do Claude (AI) làm, chưa qua biên tập viên nào. Xin đừng chép đăng lại bản dịch.</p><p>Nguồn văn bản gốc và tranh ghi ở cuối mỗi cuốn. Con cú: Cornelis Bloemaert theo tranh của Hendrick Bloemaert, Rijksmuseum.</p></footer>
+<footer><p>Bản dịch và chú thích do Claude (AI) làm, chưa qua biên tập viên nào. Xin đừng chép đăng lại bản dịch.</p><p>Nguồn văn bản gốc và tranh ghi ở cuối mỗi cuốn. Từ điển tra từ đều là nguồn mở, <a href="https://github.com/MarshNg/cu-dem/blob/main/td/README.md">xem nguồn và giấy phép</a>. Con cú: Cornelis Bloemaert theo tranh của Hendrick Bloemaert, Rijksmuseum.</p></footer>
 </div>
 <style>
 #doc{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg)}
@@ -154,8 +154,8 @@ footer{background:var(--sau);color:var(--mo);font-size:14px;padding:0 max(5vw,20
   $('dongbang').onclick = () => $('bang').close();
   $('bang').addEventListener('click', e => { if (e.target === $('bang')) $('bang').close(); });
   $('xuat').onclick = () => {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ cuDem: 1, nho, ghi: docGhi() })], { type: 'application/json' }));
-    a.download = 'thu-vien-cu-dem.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); $('tin').textContent = 'Đã tải bản lưu, gồm ghi chú và chỗ đang đọc của mọi cuốn.';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ cuDem: 1, nho, ghi: docGhi(), tu: JSON.parse(localStorage.getItem('cu-dem-tu') || '{}') })], { type: 'application/json' }));
+    a.download = 'thu-vien-cu-dem.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); $('tin').textContent = 'Đã tải bản lưu, gồm ghi chú, từ đã lưu và chỗ đang đọc của mọi cuốn.';
   };
   $('nhap').onclick = () => $('tep').click();
   $('tep').onchange = async () => {
@@ -169,8 +169,9 @@ footer{background:var(--sau);color:var(--mo);font-size:14px;padding:0 max(5vw,20
         const c = d.nho?.[k]; if (c && Number.isFinite(c.t) && !(nho[k]?.t >= c.t)) nho[k] = { i: +c.i || 0, f: +c.f || 0, p: +c.p || 0, t: c.t };
       }
       if (!luuGhi(g)) throw 0;
+      if (d.tu && typeof d.tu === 'object') { const t = JSON.parse(localStorage.getItem('cu-dem-tu') || '{}'); for (const [k, m] of Object.entries(d.tu)) if (m && typeof m.w === 'string' && Array.isArray(m.n) && typeof m.t === 'number') { if (!t[k]) n++; t[k] ||= m; } localStorage.setItem('cu-dem-tu', JSON.stringify(t)); }
       luu(); if (dang) { guiGhi(); demGhi(); } else veKe(); veBang();
-      $('tin').textContent = n ? `Đã thêm hoặc cập nhật ${n} ghi chú.` : 'Bản lưu này không có gì mới.';
+      $('tin').textContent = n ? `Đã thêm hoặc cập nhật ${n} ghi chú và từ đã lưu.` : 'Bản lưu này không có gì mới.';
     } catch { $('tin').textContent = 'Không mở được tệp này. Hãy chọn tệp thu-vien-cu-dem.json đã tải về trước đây.'; }
   };
   $('chep').onclick = async () => {

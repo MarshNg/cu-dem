@@ -1,0 +1,1 @@
+cuTD("fa-698",{"f":{},"d":{"ژ":["",[["zh",[["called *zā’i ‘ajamī* or *zā’i fārsī*, The fourteenth letter of the Arabic-Persian alphabet, pronounced like *s* in \"treasure\" *or z* in \"azure.\""]]]]]}})

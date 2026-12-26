@@ -15,4 +15,4 @@ Bản dịch và chú thích do Claude (AI) làm. Xin đừng chép đăng lại
 
 Tô màu và ghi chú: `doc.js` vẽ trong sách, `index.html` lưu vào localStorage (`cu-dem-ghi`). Không gửi đi đâu.
 
-Mở `?do` sau địa chỉ để xem số đo tốc độ. `sw.js` lưu trang trong máy người đọc.
+Song ngữ và tra từ: phần cuối `doc.js`. Từ điển mã nguồn mở nằm trong `td/`, nguồn và giấy phép ghi ở `td/README.md`.
